@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#f5f2fb"><title>转盘转</title>
+<style>
+:root{--bg:#f7f8f5;--paper:#fff;--ink:#303b34;--muted:#89938b;--purple:#a995d8;--purple2:#806bb5;--pale:#f1edf9;--green:#91cda0;--green2:#5caa75;--line:#e9eee8;--shadow:0 10px 28px rgba(67,83,68,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Noto Sans SC",sans-serif}
+header{background:linear-gradient(125deg,#f0ebfa,#edf7ee);padding:24px 20px 18px;border-bottom:1px solid #e8e9e6}
+.head{max-width:760px;margin:auto;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;border-radius:15px;background:#fff;display:grid;place-items:center;font-size:24px;box-shadow:var(--shadow)}h1{font-size:23px;margin:0;color:#5f527e;letter-spacing:1px}.tagline{font-size:12px;color:#858b85;margin-top:3px}
+main{max-width:760px;margin:auto;padding:18px 16px 100px}
+.tabs{display:flex;background:#eeedf0;padding:5px;border-radius:15px;gap:5px;margin:0 0 17px}
+.tab{flex:1;border:0;background:transparent;color:#777b77;padding:12px;border-radius:11px;font-weight:750;font-size:14px}
+.tab.active{background:#fff;color:#6f5c9f;box-shadow:0 2px 9px #54466a12}
+.page{display:none}.page.active{display:block}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:21px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+h2{font-size:16px;margin:0;font-weight:800;color:#46554a}.sub{font-size:12px;color:var(--muted);margin-top:4px}
+.pill{font-size:11px;padding:5px 9px;background:#f0edf8;color:#806bb5;border-radius:20px;white-space:nowrap}
+.wheel-area{padding:12px 0 4px}.wheel-wrap{position:relative;width:min(82vw,390px);aspect-ratio:1;margin:0 auto 15px}
+canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 12px #63745d20);transition:transform 5s cubic-bezier(.12,.78,.12,1)}
+.pointer{position:absolute;z-index:2;top:-2px;left:50%;transform:translateX(-50%);border-left:15px solid transparent;border-right:15px solid transparent;border-top:32px solid #806bb5;filter:drop-shadow(0 2px 2px #0002)}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:70px;height:70px;border:5px solid white;border-radius:50%;background:linear-gradient(140deg,#b8a6e4,#8fcea0);color:#fff;font-size:16px;font-weight:850;box-shadow:0 3px 12px #52664b35}
+.result{text-align:center;min-height:29px;font-size:16px;font-weight:800;color:#705b9f}
+.active-meta{text-align:center;font-size:12px;color:var(--muted);margin-top:4px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 14px;font-weight:750;background:var(--purple2);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}.btn-soft{background:#f0edf8;color:#78669f}.btn-green{background:#e8f5eb;color:#4d9664}.btn-danger{background:#faeeee;color:#b56e73}
+input,textarea{font:inherit;width:100%;padding:12px 13px;border:1px solid #e4eae2;background:#fbfcfa;border-radius:12px;color:var(--ink);outline:none}
+input:focus,textarea:focus{border-color:#a9cfae;box-shadow:0 0 0 3px #91cda025}
+textarea{min-height:160px;resize:vertical;line-height:1.65}
+.field{display:grid;gap:7px;margin:12px 0}.field label{font-size:12px;font-weight:750;color:#667268}
+.inline{display:flex;gap:8px}.inline>*:first-child{flex:1;min-width:0}
+.list{display:grid;gap:9px}.item{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid var(--line);border-radius:15px;background:#fff}
+.item-icon{width:40px;height:40px;border-radius:13px;background:#f0edf8;display:grid;place-items:center;font-size:19px;flex:none}
+.item:nth-child(2n) .item-icon{background:#eaf5ec}.item-main{flex:1;min-width:0}.item-title{font-weight:800;font-size:14px;overflow-wrap:anywhere}.item-desc{font-size:11px;color:var(--muted);margin-top:3px}
+.item-actions{display:flex;gap:6px;flex:none}.item-actions button{padding:8px 10px;font-size:12px}
+.empty{text-align:center;padding:24px 12px;color:var(--muted);font-size:13px}
+.empty .emoji{font-size:28px;margin-bottom:8px}
+.notice{background:#f3f7f1;border-radius:12px;padding:11px 12px;color:#718273;font-size:12px;line-height:1.6;margin-top:10px}
+.hidden{display:none!important}
+footer{text-align:center;color:#a0a69f;font-size:11px;padding:15px}
+@media(min-width:600px){header{padding:28px 24px 21px}main{padding-top:22px}.card{padding:22px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div class="brand"><div class="logo">🎡</div><div><h1>转盘转</h1><div class="tagline">把选择交给一点小小的幸运</div></div></div><span class="pill">轻松 · 随机 · 有趣</span></div></header>
+<main>
+<nav class="tabs"><button class="tab active" data-page="wheelPage">🎯 轮盘</button><button class="tab" data-page="libraryPage">▦ 我的库</button></nav>
+
+<section class="page active" id="wheelPage">
+ <div class="card">
+  <div class="section-head"><div><h2 id="wheelTitle">今天吃什么</h2><div class="sub" id="wheelCount">6 个选项 · 等待开始</div></div><button class="btn-soft" id="switchLibrary">更换转盘</button></div>
+  <div class="wheel-area"><div class="wheel-wrap"><div class="pointer"></div><canvas id="wheel" width="900" height="900"></canvas><button class="center" id="spin">开始</button></div></div>
+  <div class="result" id="result">准备好了吗？</div><div class="active-meta" id="activeMeta">每个选项都有相同机会</div>
+ </div>
+ <div class="card">
+  <div class="section-head"><div><h2>当前转盘内容</h2><div class="sub">在这里快速编辑，修改会自动保存</div></div><span class="pill">编辑中</span></div>
+  <div class="field"><textarea id="quickItems" spellcheck="false" placeholder="每行输入一个选项&#10;例如：&#10;寿司&#10;拉面&#10;汉堡"></textarea></div>
+  <div class="inline"><button class="btn-green" id="applyItems">应用修改</button><button class="btn-soft" id="saveCurrent">保存到我的库</button></div>
+ </div>
+</section>
+
+<section class="page" id="libraryPage">
+ <div class="card">
+  <div class="section-head"><div><h2>转盘预设库</h2><div class="sub">选择一个现成主题，马上开始转</div></div><span class="pill">精选主题</span></div>
+  <div class="list" id="presetList"></div>
+ </div>
+ <div class="card">
+  <div class="section-head"><div><h2>创建新转盘</h2><div class="sub">支持一次粘贴很多内容，按换行自动分割</div></div><span class="pill">自定义</span></div>
+  <div class="field"><label for="newName">转盘名称</label><input id="newName" maxlength="40" placeholder="例如：周末活动、聚会惩罚"></div>
+  <div class="field"><label for="bulkItems">转盘选项 · 每行一项</label><textarea id="bulkItems" spellcheck="false" placeholder="选项一&#10;选项二&#10;选项三&#10;选项四"></textarea><div class="sub" id="lineCount">输入内容后自动统计选项数量</div></div>
+  <button id="createWheel" style="width:100%">＋ 创建并使用这个转盘</button>
+  <div class="notice">小提示：可以直接从备忘录、聊天记录或表格复制一长串内容粘贴进来，每一行会成为一个独立选项。</div>
+ </div>
+ <div class="card">
+  <div class="section-head"><div><h2>我的自定义转盘</h2><div class="sub">你创建并保存的所有转盘</div></div><span class="pill" id="customCount">0 个存档</span></div>
+  <div class="list" id="customList"></div>
+ </div>
+ <div class="card">
+  <div class="section-head"><div><h2>备份与迁移</h2><div class="sub">把你的转盘保存为文件</div></div></div>
+  <div class="inline"><button class="btn-soft" id="export">导出存档</button><button class="btn-soft" id="importBtn">导入存档</button></div><input id="file" type="file" accept=".json,application/json" class="hidden">
+ </div>
+</section>
+<footer>转盘转 · 让每一次选择都简单一点</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const presets=[
+ {id:'food',name:'今天吃什么',icon:'🍜',desc:'选择下一顿美食',items:['寿司','拉面','汉堡','火锅','披萨','烤肉']},
+ {id:'weekend',name:'周末做什么',icon:'🌿',desc:'给休息日一点灵感',items:['看电影','逛街','去公园','在家休息','运动健身','短途旅行']},
+ {id:'lucky',name:'幸运抽奖',icon:'🍀',desc:'适合活动和小抽奖',items:['再来一次','小礼物','幸运大奖','谢谢参与','神秘奖励','惊喜红包']},
+ {id:'decision',name:'快速做决定',icon:'✨',desc:'犹豫不决时交给转盘',items:['选项 A','选项 B','选项 C','选项 D']}
+];
+let custom=loadCustom(), activeId='food', entries=[...presets[0].items], rotation=0, spinning=false;
+function loadCustom(){try{return JSON.parse(localStorage.getItem('zz_library')||'[]')}catch(e){return []}}
+function persist(){localStorage.setItem('zz_library',JSON.stringify(custom))}
+function allWheels(){return [...presets,...custom]}
+function getWheel(id){return allWheels().find(x=>x.id===id)}
+function cleanLines(v){return v.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}
+function setActive(id){const w=getWheel(id);if(!w)return;activeId=id;entries=[...w.items];$('wheelTitle').textContent=w.name;$('wheelCount').textContent=`${entries.length} 个选项 · 已准备就绪`;$('quickItems').value=entries.join('\n');$('result').textContent='准备好了吗？';$('activeMeta').textContent='每个选项都有相同机会';draw();renderLibrary();showPage('wheelPage')}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.page===id));}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(t.dataset.page==='libraryPage')renderLibrary();showPage(t.dataset.page)});
+$('switchLibrary').onclick=$('switchLibrary').onclick=()=>{renderLibrary();showPage('libraryPage')};
+$('lineCount').textContent='0 个有效选项';
+$('bulkItems').addEventListener('input',()=>{$('lineCount').textContent=`${cleanLines($('bulkItems').value).length} 个有效选项`});
+const colors=['#b9a6e8','#91cda0','#c8b8e8','#acd9b5','#d7c9ed','#bce2c3','#9e8bcc','#79ba8b','#c3b4e5','#a0d4aa'];
+function draw(){const c=$('wheel'),ctx=c.getContext('2d'),n=entries.length,cx=450,cy=450,r=420;ctx.clearRect(0,0,900,900);
+ if(!n){ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle='#f0edf8';ctx.fill();ctx.fillStyle='#81739f';ctx.font='bold 34px sans-serif';ctx.textAlign='center';ctx.fillText('请添加选项',cx,cy);return}
+ const step=2*Math.PI/n;for(let i=0;i<n;i++){const a=-Math.PI/2+i*step;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a,a+step);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=6;ctx.stroke();ctx.save();ctx.translate(cx,cy);ctx.rotate(a+step/2);ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font=`bold ${Math.max(18,Math.min(34,260/n))}px sans-serif`;ctx.shadowColor='#5554';ctx.shadowBlur=4;let s=entries[i].length>14?entries[i].slice(0,13)+'…':entries[i];ctx.fillText(s,r-28,0,Math.max(85,2*Math.PI*r/n-25));ctx.restore()}
+ ctx.beginPath();ctx.arc(cx,cy,43,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.beginPath();ctx.arc(cx,cy,30,0,Math.PI*2);ctx.fillStyle='#a995d8';ctx.fill()
+}
+function renderLibrary(){
+ const pl=$('presetList');pl.innerHTML='';presets.forEach(w=>pl.append(makeItem(w,true)));
+ const cl=$('customList');cl.innerHTML='';$('customCount').textContent=`${custom.length} 个存档`;
+ if(!custom.length)cl.innerHTML='<div class="empty"><div class="emoji">🪴</div>还没有自定义转盘<br>在上方粘贴内容，创建你的第一个转盘吧。</div>';
+ custom.forEach(w=>cl.append(makeItem(w,false)));
+}
+function makeItem(w,isPreset){const d=document.createElement('div');d.className='item';const ic=document.createElement('div');ic.className='item-icon';ic.textContent=w.icon||'🎡';const m=document.createElement('div');m.className='item-main';const t=document.createElement('div');t.className='item-title';t.textContent=w.name;const s=document.createElement('div');s.className='item-desc';s.textContent=`${w.items.length} 个选项 · ${w.desc|| (isPreset?'预设主题':'自定义存档')}`;m.append(t,s);const a=document.createElement('div');a.className='item-actions';const use=document.createElement('button');use.textContent='使用';use.onclick=()=>setActive(w.id);a.append(use);if(!isPreset){const del=document.createElement('button');del.className='btn-danger';del.textContent='删除';del.onclick=()=>{if(confirm(`确定删除「${w.name}」吗？`)){custom=custom.filter(x=>x.id!==w.id);persist();if(activeId===w.id)setActive('food');renderLibrary()}};a.append(del)}d.append(ic,m,a);return d}
+$('createWheel').onclick=()=>{const name=$('newName').value.trim(),items=cleanLines($('bulkItems').value);if(!name){alert('请先填写转盘名称。');return}if(items.length<2){alert('至少输入两行内容，才能创建转盘。');return}const w={id:'c_'+Date.now(),name,icon:'🎡',desc:'我的自定义转盘',items};custom.unshift(w);persist();$('newName').value='';$('bulkItems').value='';$('lineCount').textContent='0 个有效选项';renderLibrary();setActive(w.id)};
+$('applyItems').onclick=()=>{const items=cleanLines($('quickItems').value);if(items.length<2){alert('至少需要两个有效选项。');return}entries=items;$('wheelCount').textContent=`${entries.length} 个选项 · 已更新`;const w=custom.find(x=>x.id===activeId);if(w){w.items=[...items];persist()}else{const p=presets.find(x=>x.id===activeId);if(p){activeId='c_'+Date.now();custom.unshift({id:activeId,name:p.name+'（我的版本）',icon:p.icon,desc:'由预设修改',items:[...items]});persist();$('wheelTitle').textContent=custom[0].name}}$('result').textContent='内容已更新';draw();renderLibrary()};
+$('saveCurrent').onclick=()=>{const items=cleanLines($('quickItems').value);if(items.length<2){alert('至少需要两个有效选项。');return}const name=prompt('给这个转盘起个名字：',$('wheelTitle').textContent+'（副本）');if(!name||!name.trim())return;const w={id:'c_'+Date.now(),name:name.trim(),icon:'🎡',desc:'我的自定义转盘',items};custom.unshift(w);persist();renderLibrary();setActive(w.id)};
+$('spin').onclick=()=>{if(spinning||entries.length<2)return;spinning=true;$('spin').disabled=true;$('result').textContent='转盘旋转中…';const n=entries.length,idx=Math.floor(Math.random()*n),step=360/n,target=((360-(idx+.5)*step)%360+360)%360,current=((rotation%360)+360)%360,delta=(target-current+360)%360+360*6,start=rotation,end=rotation+delta,duration=5000,t0=performance.now();function frame(t){const p=Math.min(1,(t-t0)/duration),ease=1-Math.pow(1-p,5);rotation=start+(end-start)*ease;$('wheel').style.transform=`rotate(${rotation}deg)`;if(p<1)requestAnimationFrame(frame);else{rotation=end;spinning=false;$('spin').disabled=false;$('result').textContent='🎉 '+entries[idx];$('activeMeta').textContent='本次结果已揭晓'}}requestAnimationFrame(frame)};
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify({app:'转盘转',version:2,custom},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='转盘转-我的转盘.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('file').click();$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text()),arr=Array.isArray(data)?data:(data.custom||data.saves||[]);if(!Array.isArray(arr))throw Error();const valid=arr.filter(x=>x&&typeof x.name==='string'&&Array.isArray(x.items||x.entries)).map(x=>({id:'c_'+Date.now()+'_'+Math.random().toString(36).slice(2),name:x.name,icon:x.icon||'🎡',desc:'导入的转盘',items:(x.items||x.entries).filter(v=>typeof v==='string').slice(0,300)})).filter(x=>x.items.length>=2);custom=[...valid,...custom];persist();renderLibrary();alert(`成功导入 ${valid.length} 个转盘。`)}catch(err){alert('文件格式不正确，请选择转盘转导出的 JSON 文件。')}e.target.value=''};
+setActive('food');renderLibrary();
+</script></body></html>
